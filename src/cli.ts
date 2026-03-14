@@ -8,14 +8,16 @@ export interface CliArgs {
 
 export function parseArgs(argv: string[]): CliArgs {
   const parsed = minimist(argv, {
-    string: ['origin'],
-    number: ['port'],
+    string: ['origin', 'port'],
     boolean: ['clear-cache'],
     alias: { p: 'port', o: 'origin' },
   });
 
+  const rawPort = parsed['port'];
+  const port = rawPort !== undefined && rawPort !== '' ? parseInt(rawPort, 10) : null;
+
   return {
-    port: parsed['port'] ?? null,
+    port: port !== null && !isNaN(port) ? port : null,
     origin: parsed['origin'] ?? null,
     clearCache: parsed['clear-cache'] ?? false,
   };
