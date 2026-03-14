@@ -16,11 +16,16 @@ export function startServer(port: number, origin: string): void {
         return;
       }
 
-      const upstream = await forwardRequest(origin, req);
-      set(key, upstream);
-
-      res.writeHead(upstream.statusCode, withXCache(upstream.headers, 'MISS'));
-      res.end(upstream.body);
+      try {
+        const upstream = await forwardRequest(origin, req);
+        set(key, upstream);
+        res.writeHead(upstream.statusCode, withXCache(upstream.headers, 'MISS'));
+        res.end(upstream.body);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        res.writeHead(502, { 'Content-Type': 'text/plain' });
+        res.end(`Bad Gateway: ${message}`);
+      }
     }
   );
 
