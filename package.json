@@ -1,0 +1,23 @@
+{
+  "name": "caching-proxy",
+  "version": "1.0.0",
+  "description": "A CLI caching proxy server that forwards requests and caches responses",
+  "main": "dist/server.js",
+  "bin": {
+    "caching-proxy": "./dist/bin/caching-proxy.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/bin/caching-proxy.js",
+    "dev": "ts-node src/bin/caching-proxy.ts"
+  },
+  "dependencies": {
+    "minimist": "^1.2.8"
+  },
+  "devDependencies": {
+    "@types/minimist": "^1.2.5",
+    "@types/node": "^20.11.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}
