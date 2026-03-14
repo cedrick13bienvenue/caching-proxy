@@ -2,6 +2,7 @@ import http, { IncomingMessage } from 'http';
 import https from 'https';
 import { URL } from 'url';
 import { CachedResponse } from './cache';
+import { filterHeaders } from './headers';
 
 export function forwardRequest(
   origin: string,
@@ -27,7 +28,7 @@ export function forwardRequest(
       proxyRes.on('end', () => {
         resolve({
           statusCode: proxyRes.statusCode ?? 200,
-          headers: proxyRes.headers,
+          headers: filterHeaders(proxyRes.headers),
           body: Buffer.concat(chunks),
         });
       });
