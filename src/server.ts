@@ -2,6 +2,7 @@ import http, { IncomingMessage, ServerResponse } from 'http';
 import { buildCacheKey } from './cacheKey';
 import { get, set } from './cache';
 import { forwardRequest } from './forwarder';
+import { withXCache } from './xCache';
 
 export function startServer(port: number, origin: string): void {
   const server = http.createServer(
@@ -10,10 +11,7 @@ export function startServer(port: number, origin: string): void {
       const cached = get(key);
 
       if (cached) {
-        res.writeHead(cached.statusCode, {
-          ...cached.headers,
-          'X-Cache': 'HIT',
-        });
+        res.writeHead(cached.statusCode, withXCache(cached.headers, 'HIT'));
         res.end(cached.body);
         return;
       }
@@ -21,10 +19,7 @@ export function startServer(port: number, origin: string): void {
       const upstream = await forwardRequest(origin, req);
       set(key, upstream);
 
-      res.writeHead(upstream.statusCode, {
-        ...upstream.headers,
-        'X-Cache': 'MISS',
-      });
+      res.writeHead(upstream.statusCode, withXCache(upstream.headers, 'MISS'));
       res.end(upstream.body);
     }
   );
